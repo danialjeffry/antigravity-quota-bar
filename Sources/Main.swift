@@ -75,10 +75,62 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
+/// Renders the real popover UI (with live data) to a PNG. Used for README screenshots:
+///   AntigravityQuotaBar --screenshot docs/screenshot.png
+@MainActor
+func renderPopoverScreenshot(to url: URL) {
+    let app = NSApplication.shared
+    app.setActivationPolicy(.accessory)
+
+    let store = QuotaStore()
+    store.refreshLocalTelemetry()
+    store.syncFromBackendNow(force: true)
+
+    // Wait (max 45s) for the live /quota sync to finish.
+    let deadline = Date().addingTimeInterval(45)
+    while store.isSyncingServer && Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+    }
+
+    let root = QuotaPopoverView(store: store, redact: true)
+        .background(Color(nsColor: .windowBackgroundColor))
+    let hosting = NSHostingView(rootView: root)
+    let size = hosting.fittingSize
+    hosting.frame = NSRect(origin: .zero, size: size)
+
+    let window = NSWindow(contentRect: hosting.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+    window.contentView = hosting
+    window.orderFrontRegardless()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+    hosting.layoutSubtreeIfNeeded()
+
+    guard let rep = hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds) else {
+        print("SCREENSHOT_FAILED: no bitmap rep")
+        return
+    }
+    hosting.cacheDisplay(in: hosting.bounds, to: rep)
+    guard let png = rep.representation(using: .png, properties: [:]) else {
+        print("SCREENSHOT_FAILED: png encode")
+        return
+    }
+    try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    do {
+        try png.write(to: url)
+        print("SCREENSHOT_OK \(url.path) \(Int(size.width))x\(Int(size.height))")
+    } catch {
+        print("SCREENSHOT_FAILED: \(error.localizedDescription)")
+    }
+}
+
 @main
 struct AntigravityQuotaBarMain {
     static func main() {
         let args = CommandLine.arguments
+        if let idx = args.firstIndex(of: "--screenshot"), idx + 1 < args.count {
+            let out = URL(fileURLWithPath: args[idx + 1])
+            MainActor.assumeIsolated { renderPopoverScreenshot(to: out) }
+            return
+        }
         if let idx = args.firstIndex(of: "--self-test") {
             let scanner = TranscriptUsageScanner()
             let singleDir: URL? = (idx + 1 < args.count) ? URL(fileURLWithPath: args[idx + 1]) : nil

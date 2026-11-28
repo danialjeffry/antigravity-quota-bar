@@ -2,6 +2,8 @@ import SwiftUI
 
 struct QuotaPopoverView: View {
     @ObservedObject var store: QuotaStore
+    /// Masks the account email and session titles (used for public README screenshots).
+    var redact: Bool = false
     @State private var showSettings: Bool = false
     @State private var copiedSlashQuota: Bool = false
 
@@ -89,7 +91,7 @@ struct QuotaPopoverView: View {
 
                 HStack(spacing: 4) {
                     if let acc = store.serverQuota?.account, !acc.isEmpty {
-                        Text(acc)
+                        Text(redact ? "you@example.com" : acc)
                             .lineLimit(1)
                         Text("•")
                     }
@@ -143,13 +145,13 @@ struct QuotaPopoverView: View {
 
             if !store.localTelemetry.recentSessions.isEmpty {
                 VStack(spacing: 4) {
-                    ForEach(store.localTelemetry.recentSessions.prefix(3)) { sess in
+                    ForEach(Array(store.localTelemetry.recentSessions.prefix(3).enumerated()), id: \.element.id) { idx, sess in
                         HStack(spacing: 6) {
                             Image(systemName: sess.isSubagent ? "gearshape.2.fill" : "bubble.left.and.bubble.right.fill")
                                 .font(.system(size: 9.5))
                                 .foregroundStyle(sess.isSubagent ? .purple : .blue)
                                 .frame(width: 13)
-                            Text(sess.title)
+                            Text(redact ? ["Refactor the login flow", "Fix failing unit tests", "Write release notes"][idx % 3] : sess.title)
                                 .font(.system(size: 10.5))
                                 .lineLimit(1)
                             Spacer()
