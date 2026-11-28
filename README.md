@@ -4,7 +4,7 @@ Native SwiftUI + AppKit macOS menu bar utility (`LSUIElement`) that tracks your 
 
 ![Antigravity Quota Bar popover](docs/screenshot.png)
 
-*Click the menu-bar icon to open this panel. (Account email and session titles are masked in this screenshot.)*
+*Click the menu-bar icon to open this panel. (Personal details — email, plan, sync time, session titles and activity counts — are masked in this screenshot.)*
 
 ## Features
 - **Top Menu Bar Status Icon:** Color-coded status icon (`Green` / `Orange` / `Red`) + live `5h Quota %`, `Weekly %`, `5h Turns`, or `Icon Only`.
@@ -25,4 +25,4 @@ See [INSTALL.md](INSTALL.md).
 ```bash
 "./dist/Antigravity Quota Bar.app/Contents/MacOS/AntigravityQuotaBar" --screenshot docs/screenshot.png
 ```
-Renders the real popover with your live data; email and session titles are masked automatically.
+Renders the real popover with your live data; personal details are masked automatically.

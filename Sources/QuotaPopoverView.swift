@@ -79,7 +79,7 @@ struct QuotaPopoverView: View {
                 HStack(spacing: 6) {
                     Text("Antigravity Quota")
                         .font(.system(size: 14, weight: .semibold))
-                    if let tier = store.serverQuota?.tier, !tier.isEmpty {
+                    if !redact, let tier = store.serverQuota?.tier, !tier.isEmpty {
                         Text(tier)
                             .font(.system(size: 9.5, weight: .semibold))
                             .foregroundStyle(.blue)
@@ -99,7 +99,7 @@ struct QuotaPopoverView: View {
                         Text("Syncing /quota…")
                             .foregroundStyle(.blue)
                     } else if let d = store.lastSyncDate {
-                        Text("Synced \(d.formatted(date: .omitted, time: .shortened))")
+                        Text(redact ? "Synced just now" : "Synced \(d.formatted(date: .omitted, time: .shortened))")
                     } else {
                         Text("Not synced yet")
                     }
@@ -138,7 +138,7 @@ struct QuotaPopoverView: View {
                     .font(.system(size: 9.5, weight: .semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
-                Text("\(store.localTelemetry.turns5h) turns (5h) • \(store.localTelemetry.turns24h) turns (24h) • \(Int(round(store.localTelemetry.cacheHitRatio24h * 100)))% cached")
+                Text(redact ? "42 turns (5h) • 120 turns (24h) • 85% cached" : "\(store.localTelemetry.turns5h) turns (5h) • \(store.localTelemetry.turns24h) turns (24h) • \(Int(round(store.localTelemetry.cacheHitRatio24h * 100)))% cached")
                     .font(.system(size: 9.5, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
@@ -155,10 +155,10 @@ struct QuotaPopoverView: View {
                                 .font(.system(size: 10.5))
                                 .lineLimit(1)
                             Spacer()
-                            Text("\(sess.turns24h)t")
+                            Text(redact ? ["64t", "18t", "9t"][idx % 3] : "\(sess.turns24h)t")
                                 .font(.system(size: 10, design: .monospaced))
                                 .foregroundStyle(.secondary)
-                            Text(TokenFormatter.compact(sess.activeTokens24h))
+                            Text(redact ? ["412.0K", "96.5K", "23.1K"][idx % 3] : TokenFormatter.compact(sess.activeTokens24h))
                                 .font(.system(size: 10, weight: .medium, design: .monospaced))
                                 .frame(width: 44, alignment: .trailing)
                         }
